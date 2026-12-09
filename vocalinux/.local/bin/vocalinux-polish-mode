@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Select the default Vocalinux dictation mode. F10 can still override this per
+# utterance through vocalinux-ptt; Shift+F10 is always raw.
+set -euo pipefail
+
+config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/vocalinux
+mode_file=$config_dir/polish-mode
+mode=${1:-status}
+
+case "$mode" in
+    polished|raw)
+        mkdir -p "$config_dir"
+        printf '%s\n' "$mode" > "$mode_file"
+        chmod 600 "$mode_file"
+        notify-send "Voice dictation" "Default mode: $mode" 2>/dev/null || true
+        printf '%s\n' "$mode"
+        ;;
+    toggle)
+        current=$(cat "$mode_file" 2>/dev/null || printf 'polished')
+        if [[ $current == polished ]]; then
+            exec "$0" raw
+        else
+            exec "$0" polished
+        fi
+        ;;
+    status)
+        cat "$mode_file" 2>/dev/null || printf 'polished\n'
+        ;;
+    *)
+        echo "Usage: ${0##*/} {polished|raw|toggle|status}" >&2
+        exit 2
+        ;;
+esac

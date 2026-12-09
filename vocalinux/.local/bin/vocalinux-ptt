@@ -2,12 +2,21 @@
 # Repeat-safe external push-to-talk control plus immediate Waybar state updates.
 set -euo pipefail
 
-state_file="${XDG_RUNTIME_DIR:-/run/user/$UID}/vocalinux-waybar-state"
+runtime_dir=${XDG_RUNTIME_DIR:-/run/user/$UID}
+state_file="$runtime_dir/vocalinux-waybar-state"
+polish_state_file="$runtime_dir/vocalinux-polish-mode"
+default_mode_file="${XDG_CONFIG_HOME:-$HOME/.config}/vocalinux/polish-mode"
 action=${1:-}
+requested_mode=${2:-}
 state=$(cat "$state_file" 2>/dev/null || printf 'idle')
 
 case "$action" in
     start)
+        mode=${requested_mode:-$(cat "$default_mode_file" 2>/dev/null || printf 'polished')}
+        case "$mode" in
+            polished|raw) printf '%s\n' "$mode" > "$polish_state_file" ;;
+            *) echo "dictation mode must be 'polished' or 'raw'" >&2; exit 2 ;;
+        esac
         case "$state" in
             idle|error)
                 printf 'starting\n' > "$state_file"
@@ -30,7 +39,7 @@ case "$action" in
         esac
         ;;
     *)
-        echo "Usage: vocalinux-ptt {start|stop}" >&2
+        echo "Usage: vocalinux-ptt {start [polished|raw]|stop}" >&2
         exit 2
         ;;
 esac

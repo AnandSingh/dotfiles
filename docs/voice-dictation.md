@@ -24,6 +24,9 @@ the authenticated tailnet endpoint at
 The tested turbo model stays warm on the RTX 5080 at about 2.6 GiB VRAM. Warm
 synthetic requests complete in roughly 0.4–0.5 seconds; the complete Vocalinux
 record/upload/transcribe cycle returned a 6.7-second sample in 0.47 seconds.
+An optional private Qwen post-processor on `telisky-ai` adds Wispr-style
+punctuation, capitalization, filler cleanup, and explicit self-corrections.
+The raw Whisper transcript is always used if that endpoint fails or times out.
 The API rejects missing keys with HTTP 403 and is not exposed through Tailscale
 Funnel, the LAN, or the public internet.
 
@@ -36,6 +39,7 @@ laptop microphone
   -> Speaches on devserver-aks
   -> Whisper on the RTX 5080
   -> transcript returned to Vocalinux
+  -> optional private Qwen dictation cleanup on telisky-ai
   -> wl-clipboard + wtype into the focused application
 ```
 
@@ -115,6 +119,14 @@ actual microphone stream still opens only for F10 and closes on release. Tested
 idle-to-recording latency is about 0.1 seconds. Silero neural VAD rejects
 non-speech room noise; speech from a nearby TV still counts as speech, so
 release F10 when not actively dictating.
+
+The default `F10` path pipes the transcript through `vocalinux-polish`, using the
+private `qwen2.5-14b-64k` endpoint already running on `telisky-ai`. `Shift+F10`
+is the per-utterance raw bypass for shell commands, code, identifiers, or A/B
+comparison. `vocalinux-polish-mode polished|raw` changes the persistent F10
+default. Cleanup has a six-second network timeout and silently returns the
+original transcript on every error or suspicious response; the helper itself
+retains no transcript logs.
 
 ### 4. Other laptops
 

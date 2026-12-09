@@ -103,9 +103,15 @@ bindsym $mod+b exec $browser --new-window
 bindsym $mod+e exec $filemanager
 
 # Wispr Flow-style dictation: hold F10 to record, release to transcribe and paste.
-# Fn itself is handled by keyboard firmware and emits no bindable Linux key event.
+# The Adv360 left Fn key is remapped in firmware to send Pause, so it is bound too.
+# F10 uses the configured default mode (polished initially). Shift+F10 always
+# bypasses cleanup for literal/raw dictation such as commands, code, and IDs.
 bindsym --no-warn --locked F10 exec ~/.local/bin/vocalinux-ptt start
 bindsym --no-warn --locked --release F10 exec ~/.local/bin/vocalinux-ptt stop
+bindsym --no-warn --locked Shift+F10 exec ~/.local/bin/vocalinux-ptt start raw
+bindsym --no-warn --locked --release Shift+F10 exec ~/.local/bin/vocalinux-ptt stop
+bindsym --no-warn --locked Pause exec ~/.local/bin/vocalinux-ptt start
+bindsym --no-warn --locked --release Pause exec ~/.local/bin/vocalinux-ptt stop
 
 # Nexus Deck — dedicated terminal; opens or focuses without disturbing current tmux
 bindsym $mod+d exec ~/.local/bin/nexusctl dashboard --new-terminal

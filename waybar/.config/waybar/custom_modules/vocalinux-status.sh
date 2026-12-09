@@ -2,7 +2,10 @@
 # Continuous Waybar status stream for Vocalinux: no polling process per frame.
 set -u
 
-state_file="${XDG_RUNTIME_DIR:-/run/user/$UID}/vocalinux-waybar-state"
+runtime_dir=${XDG_RUNTIME_DIR:-/run/user/$UID}
+state_file="$runtime_dir/vocalinux-waybar-state"
+polish_state_file="$runtime_dir/vocalinux-polish-mode"
+default_mode_file="${XDG_CONFIG_HOME:-$HOME/.config}/vocalinux/polish-mode"
 recording_frames=('▁▂▄▆▄▂▁' '▂▄▆█▆▄▂' '▄▆█▆█▆▄' '▂▄▆█▆▄▂')
 processing_frames=('▁▃▅▇▅▃▁' '▃▅▇▅▇▅▃' '▅▇▅▃▅▇▅' '▃▅▇▅▇▅▃')
 starting_frames=('·  ' '·· ' '···' ' ··' '  ·')
@@ -22,9 +25,11 @@ while :; do
         state=idle
     fi
 
+    mode=$(cat "$polish_state_file" 2>/dev/null || cat "$default_mode_file" 2>/dev/null || printf 'polished')
+
     case "$state" in
         listening)
-            emit "${recording_frames[frame % ${#recording_frames[@]}]}" recording 'Listening — release F10 to transcribe'
+            emit "${recording_frames[frame % ${#recording_frames[@]}]}" recording "Listening ($mode) — release F10 to transcribe"
             frame=$((frame + 1))
             sleep 0.12
             ;;
@@ -34,7 +39,12 @@ while :; do
             sleep 0.18
             ;;
         processing)
-            emit "${processing_frames[frame % ${#processing_frames[@]}]}" processing 'Transcribing on devserver-aks…'
+            if [[ $mode == polished ]]; then
+                tooltip='Transcribing on devserver-aks, then polishing privately…'
+            else
+                tooltip='Transcribing raw on devserver-aks…'
+            fi
+            emit "${processing_frames[frame % ${#processing_frames[@]}]}" processing "$tooltip"
             frame=$((frame + 1))
             sleep 0.14
             ;;
@@ -47,7 +57,7 @@ while :; do
             ;;
         *)
             if [[ "$last_state" != idle ]]; then
-                emit '' idle 'Hold F10 to dictate'
+                emit '' idle "F10: $mode dictation · Shift+F10: raw"
             fi
             frame=0
             sleep 0.4
