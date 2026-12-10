@@ -84,19 +84,18 @@ exec {
         after-resume '~/.config/sway/scripts/lid-sync.sh'
 }
 
-# Autostart apps on login
-# Workspace 1: Telisky task-worktree tmux session on every Linux workstation.
-exec swaymsg "workspace 1; exec $term -e sh -c 'if [ -x \"$HOME/.local/bin/telisky-tmux\" ]; then exec \"$HOME/.local/bin/telisky-tmux\"; else exec tmux new-session -A -s main; fi'"
-# Remote workspaces 2 and 3 launch on first visit through ws-launch instead of
-# creating network sessions at every login.
+# Autostart apps on login. Workspace 1 keeps the local main tmux terminal and
+# the persistent Ghostty login to devserver-aks side by side. Other workspaces
+# never launch applications merely because they are visited.
+exec swaymsg "workspace number 1; layout splith; exec $term --title 'main tmux' -e sh -c 'if [ -x \"$HOME/.local/bin/telisky-tmux\" ]; then exec \"$HOME/.local/bin/telisky-tmux\"; else exec tmux new-session -A -s main; fi'; exec ~/.local/bin/devserver-terminal"
 # exec swaymsg "workspace 7; exec $browser --new-window --app=https://chat.google.com"  # disabled: Google Chat autostart removed
 exec ~/.config/sway/scripts/dropdown-autohide.sh
 
 # ==================== Key Bindings — Apps ====================
 
 bindsym $mod+Return exec swaymsg '[app_id="kitty"]' focus || exec $term
-# Dedicated remote development terminal (Ghostty, with Kitty fallback).
-bindsym $mod+Shift+Return exec ~/.local/bin/workspace open remote
+# Focus the workspace-1 devserver terminal, or recreate it there if closed.
+bindsym $mod+Shift+Return exec ~/.local/bin/devserver-terminal
 bindsym $mod+t exec swaymsg '[app_id="kitty"]' focus || exec $term
 bindsym $mod+space exec $menu
 bindsym $mod+b exec $browser --new-window
@@ -253,8 +252,7 @@ bindsym $mod+Shift+n exec swaync-client -t -sw
 
 # ==================== Window Rules ====================
 
-# Workspace keys always switch to the requested destination. A profile app
-# launches if it is not already there; apps on other workspaces stay put.
+# Workspace keys only switch destinations; they never launch profile apps.
 # Super+Tab searches globally, and Super+Shift+number moves a window deliberately.
 
 # Browser windows tile side-by-side when opened together.

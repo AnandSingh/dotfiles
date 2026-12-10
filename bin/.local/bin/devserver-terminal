@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Focus the persistent devserver terminal on Sway workspace 1, or create it.
+set -euo pipefail
+
+workspace_number=1
+
+tree=$(swaymsg -t get_tree --raw)
+match=$(jq -r '
+    .. | objects | select(.type? == "workspace") as $workspace
+    | ($workspace | recurse(.nodes[]?, .floating_nodes[]?)
+        | select((.type? == "con" or .type? == "floating_con")
+          and (((.app_id? // "") == "com.mitchellh.ghostty"
+                or (.app_id? // "") == "kitty-plain")
+               and ((.name? // "") | test("devserver"; "i")))))
+    | [$workspace.num, .id] | @tsv
+' <<<"$tree" | head -n1)
+
+if [[ -n "$match" ]]; then
+    current_workspace=${match%%$'\t'*}
+    window_id=${match##*$'\t'}
+    if [[ "$current_workspace" != "$workspace_number" ]]; then
+        swaymsg "[con_id=$window_id] move container to workspace number $workspace_number" >/dev/null
+    fi
+    swaymsg "workspace number $workspace_number; layout splith; [con_id=$window_id] focus" >/dev/null
+    exit 0
+fi
+
+swaymsg "workspace number $workspace_number; layout splith" >/dev/null
+if command -v ghostty >/dev/null 2>&1; then
+    exec ghostty --title="Devserver AKS" -e "$HOME/.local/bin/devserver"
+fi
+exec kitty --class=kitty-plain --title "Devserver AKS" -e "$HOME/.local/bin/devserver"

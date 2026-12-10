@@ -8,7 +8,7 @@ machine's `config.d/local.conf`. Open the generated binding helper with `Super+F
 | Keys | Action |
 |---|---|
 | `Super+Return` / `Super+T` | Focus a Kitty window or launch Kitty |
-| `Super+Shift+Return` | Open/focus Ghostty connected to remote tmux `devserver` |
+| `Super+Shift+Return` | Focus the workspace-1 Ghostty login to remote tmux `devserver`, or recreate it there |
 | Hold `F10` | Record dictation; release to transcribe remotely and paste |
 | `Super+Space` | Rofi app/window/command launcher |
 | `Super+B` | Open a new Chrome window on the current workspace |
@@ -17,8 +17,7 @@ machine's `config.d/local.conf`. Open the generated binding helper with `Super+F
 | ``Super+` `` | Toggle dropdown terminal |
 | `Super+N` | Open/focus Zettlr Notes on workspace 8; press again to return |
 | `Super+Y` | Yazi in Kitty |
-| `Super+2` | Switch to remote workspace; open its terminal if missing there |
-| `Super+3` | Switch to AI workspace; open its terminal if missing there |
+| Sway login | Start local `main` tmux and the devserver Ghostty login side by side on workspace 1 |
 
 ## Windows and layouts
 
@@ -47,9 +46,9 @@ machine's `config.d/local.conf`. Open the generated binding helper with `Super+F
 
 | Keys | Action |
 |---|---|
-| `Super+1…9` | Switch there; launch its profile if it is not already there. Other workspaces stay put |
+| `Super+1…9` | Switch there without launching applications |
 | `workspace status` | Show workspace window counts from a terminal |
-| `workspace reset NAME --yes` | Close and relaunch a workspace profile |
+| `workspace reset NAME --yes` | Close every window there and leave the workspace empty |
 | `Super+Shift+1…9` | Move focused window to workspace |
 | `Super+[` / `Super+]` | Previous/next workspace on this output |
 | `Super+Shift+<` / `Super+Shift+>` | Move current workspace to left/right monitor |

@@ -23,8 +23,8 @@ This dotfiles repository uses [GNU Stow](https://www.gnu.org/software/stow/) for
 - **Neovim**: Modern Vim with plugins
 
 ### Terminal
-- **Ghostty**: preferred laptop terminal for the browser-enabled `devserver-aks` remote workspace
-- **Kitty**: fallback terminal and local tmux auto-attach client
+- **Ghostty**: browser-enabled `devserver-aks` login, opened beside local tmux on Sway workspace 1
+- **Kitty**: local `main` tmux auto-attach client and Ghostty fallback
 
 ### Linux Desktop (primary)
 - **Sway**: primary Wayland compositor, with Waybar and named workspaces
